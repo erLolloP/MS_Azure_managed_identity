@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - Ricerca Dati Sanitaria</title>
+    <style>
+        /* Variabili tema */
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #004d99;
+            --primary-light: #3385d6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.16);
+            --border: #e2e8f0;
+            --radius: 16px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header con gradiente */
+        .header {
+            background: var(--bg-gradient);
+            padding: 2rem 1.5rem;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header-icon {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        /* Container principale */
+        .container {
+            flex: 1;
+            max-width: 1000px;
+            margin: 2rem auto 3rem;
+            padding: 0 1.5rem;
+            width: 100%;
+        }
+
+        /* Card principale */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .card-body {
+            padding: 2.5rem;
+        }
+
+        /* Sezione input */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .label-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #fafbfc;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1);
+        }
+
+        textarea::placeholder {
+            color: var(--text-light);
+        }
+
+        /* Bottone */
+        .btn-container {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 200px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover { 
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled { 
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover::before {
+            width: 0;
+            height: 0;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        /* Loader */
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Sezione output */
+        .output-section {
+            display: none;
+            animation: fadeInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .output-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-gradient);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .output-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .output-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            line-height: 1.8;
+            border: 2px solid var(--border);
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .output-box strong { 
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .output-box ul {
+            margin: 1rem 0;
+            padding-left: 1.5rem;
+        }
+
+        .output-box li {
+            margin: 0.5rem 0;
+        }
+
+        /* Info banner */
+        .info-banner {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-left: 4px solid var(--primary);
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .info-banner-icon {
+            flex-shrink: 0;
+            color: var(--primary);
+        }
+
+        .info-banner-content {
+            flex: 1;
+        }
+
+        .info-banner h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+
+        .info-banner p {
+            font-size: 0.95rem;
+            color: var(--text);
+            margin: 0;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .card-body {
+                padding: 1.5rem;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: 100%;
+            }
+
+            .container {
+                margin-top: 2rem;
+            }
+        }
+
+        /* Animazione typing indicator */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .typing {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1>
+                <div class="header-icon">
+                    <svg width="28" height="28" fill="white" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                    </svg>
+                </div>
+                AI Assistant - Ricerca Dati Finalità Secondarie
+            </h1>
+            <p>Il tuo assistente intelligente per il supporto alla compilazione dei filtri della piattaforma di ricerca dati per finalità secondarie</p>
+        </div>
+    </header>
+
+    <!-- Contenuto principale -->
+    <div class="container">
+        <div class="card">
+            <div class="card-body">
+                <!-- Info banner -->
+                <div class="info-banner">
+                    <div class="info-banner-icon">
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                        </svg>
+                    </div>
+                    <div class="info-banner-content">
+                        <h3>Come funziona?</h3>
+                        <p>Descrivi in linguaggio naturale cosa stai cercando e l'AI ti guiderà nella selezione dei filtri corretti per la piattaforma di ricerca dati per finalità secondarie.</p>
+                    </div>
+                </div>
+
+                <!-- Input -->
+                <div class="input-section">
+                    <label for="userQuery">
+                        <svg class="label-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                        </svg>
+                        La tua richiesta
+                    </label>
+                    <textarea 
+                        id="userQuery" 
+                        placeholder="Esempio: Voglio cercare tutti i ricoveri per diabete nell'ultimo anno in Lombardia..."
+                        rows="5"
+                    ></textarea>
+                </div>
+
+                <!-- Bottoni -->
+                <div class="btn-container">
+                    <button id="submitBtn" class="btn" onclick="inviaRichiesta()">
+                        <span id="loader" style="display:none;" class="loader"></span>
+                        <svg id="sendIcon" width="20" height="20" fill="white" viewBox="0 0 24 24">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                        <span id="btnText">Avvia Modulo AI</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetForm()">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+                        </svg>
+                        Reset
+                    </button>
+                </div>
+
+                <!-- Output -->
+                <div id="outputSection" class="output-section">
+                    <div class="output-header">
+                        <div class="output-icon">
+                            <svg width="20" height="20" fill="white" viewBox="0 0 24 24">
+                                <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/>
+                            </svg>
+                        </div>
+                        <h2>Risposta AI</h2>
+                    </div>
+                    <div id="responseBody" class="output-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Test Environment - AI Assistant - Ricerca Dati Finalità Secondarie</p>
+    </footer>
+
+    <script>
+        const API_URL = "/api/ask_filters";
+
+        async function inviaRichiesta() {
+            const query = document.getElementById('userQuery').value.trim();
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('loader');
+            const sendIcon = document.getElementById('sendIcon');
+            const outputSection = document.getElementById('outputSection');
+            const responseBody = document.getElementById('responseBody');
+
+            // Validazione input
+            if (!query) {
+                alert("⚠️ Per favore, inserisci una domanda prima di continuare.");
+                return;
+            }
+
+            // UI: Stato loading
+            btn.disabled = true;
+            loader.style.display = "inline-block";
+            sendIcon.style.display = "none";
+            btnText.innerText = "Elaborazione in corso...";
+            outputSection.style.display = "none";
+
+            try {
+                // Chiamata API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: query })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || "Errore durante la chiamata al server.");
+                }
+
+                const data = await response.json();
+                
+                // Formattazione risposta
+                let formattedResponse = data.response
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // Bold
+                    .replace(/\n/g, '<br>')  // A capo
+                    .replace(/- (.*?)(<br>|$)/g, '<li>$1</li>');  // Liste
+
+                // Wrap liste in <ul> se presenti
+                if (formattedResponse.includes('<li>')) {
+                    formattedResponse = formattedResponse.replace(/(<li>.*?<\/li>)+/g, '<ul>$&</ul>');
+                }
+
+                responseBody.innerHTML = formattedResponse;
+                outputSection.style.display = "block";
+
+                // Scroll automatico alla risposta
+                setTimeout(() => {
+                    outputSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+
+            } catch (error) {
+                alert(`❌ Errore: ${error.message}`);
+                console.error('Errore:', error);
+            } finally {
+                // Ripristina UI
+                btn.disabled = false;
+                loader.style.display = "none";
+                sendIcon.style.display = "inline-block";
+                btnText.innerText = "Chiedi all'AI";
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('userQuery').value = '';
+            document.getElementById('outputSection').style.display = 'none';
+            document.getElementById('userQuery').focus();
+        }
+
+        // Invio con Enter (Ctrl+Enter o Cmd+Enter)
+        document.getElementById('userQuery').addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                inviaRichiesta();
+            }
+        });
+
+        // Focus automatico all'input al caricamento
+        window.addEventListener('load', () => {
+            document.getElementById('userQuery').focus();
+        });
+    </script>
+</body>
+</html>
